@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Zion Drop</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #080d0a;
+      --card: #111b15;
+      --card-2: #16231b;
+      --text: #f3f7f4;
+      --muted: #93a699;
+      --rasta-red: #ff2e4c;
+      --rasta-gold: #ffd000;
+      --rasta-green: #00e676;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(255, 46, 76, 0.16), transparent 40%),
+        radial-gradient(circle at 50% 0%, rgba(255, 208, 0, 0.14), transparent 42%),
+        radial-gradient(circle at 85% 0%, rgba(0, 230, 118, 0.16), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px 14px 28px;
+    }
+
+    .app {
+      max-width: 460px;
+      margin: 0 auto;
+    }
+
+    .rasta-bar {
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--rasta-red), var(--rasta-gold), var(--rasta-green));
+      box-shadow: 0 0 14px rgba(255, 208, 0, 0.45);
+      margin-bottom: 12px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, var(--rasta-red), var(--rasta-gold), var(--rasta-green));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .balance-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .balance-pill {
+      background: var(--card-2);
+      border: 1px solid rgba(255, 208, 0, 0.35);
+      border-radius: 12px;
+      padding: 7px 11px;
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--rasta-gold);
+      box-shadow: 0 0 12px rgba(255, 208, 0, 0.16);
+    }
+
+    .glow-mini {
+      border: none;
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-weight: 800;
+      font-size: 12px;
+      color: #07110b;
+      background: linear-gradient(135deg, var(--rasta-gold), var(--rasta-green));
+      box-shadow: 0 0 16px rgba(0, 230, 118, 0.55), 0 0 24px rgba(255, 208, 0, 0.35);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .glow-mini:active {
+      transform: scale(0.95);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn.active.crash-tab {
+      border-color: var(--rasta-green);
+      box-shadow: 0 0 18px rgba(0, 230, 118, 0.45), inset 0 0 12px rgba(0, 230, 118, 0.18);
+      color: var(--rasta-green);
+    }
+
+    .tab-btn.active.upg-tab {
+      border-color: var(--rasta-gold);
+      box-shadow: 0 0 18px rgba(255, 208, 0, 0.45), inset 0 0 12px rgba(255, 208, 0, 0.18);
+      color: var(--rasta-gold);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .stage {
+      position: relative;
+      height: 230px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #0d1a12 0%, #14261b 65%, #1d1510 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .mult-display {
+      position: relative;
+      z-index: 3;
+      font-size: 44px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      color: var(--rasta-gold);
+      text-shadow: 0 0 22px rgba(255, 208, 0, 0.55);
+    }
+
+    .mult-display.cashed {
+      color: var(--rasta-green);
+      text-shadow: 0 0 24px rgba(0, 230, 118, 0.75);
+    }
+
+    .mult-display.crashed {
+      color: var(--rasta-red);
+      text-shadow: 0 0 24px rgba(255, 46, 76, 0.75);
+    }
+
+    .status-note {
+      position: relative;
+      z-index: 3;
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .joint {
+      position: absolute;
+      bottom: 14px;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 12px;
+      font-weight: 700;
+      gap: 6px;
+    }
+
+    .ember {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--rasta-red);
+      box-shadow: 0 0 12px var(--rasta-red), 0 0 22px var(--rasta-gold);
+      animation: pulseEmber 1.1s infinite alternate;
+    }
+
+    @keyframes pulseEmber {
+      from { transform: scale(0.9); opacity: 0.75; }
+      to { transform: scale(1.25); opacity: 1; }
+    }
+
+    .smoke-puff {
+      position: absolute;
+      bottom: 26px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(235, 245, 238, 0.42) 0%, rgba(160, 210, 175, 0.12) 60%, transparent 75%);
+      pointer-events: none;
+      z-index: 2;
+      animation: riseSmoke 1.9s ease-out forwards;
+    }
+
+    @keyframes riseSmoke {
+      0% {
+        transform: translate(0, 0) scale(0.45);
+        opacity: 0.85;
+      }
+      100% {
+        transform: translate(var(--dx, 18px), -175px) scale(2.4);
+        opacity: 0;
+      }
+    }
+
+    .bet-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .bet-input {
+      flex: 1;
+      background: var(--card-2);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 11px 12px;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 800;
+      outline: none;
+    }
+
+    .quick-bets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .chip-btn {
+      background: var(--card-2);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 0;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .chip-btn:active {
+      border-color: var(--rasta-gold);
+    }
+
+    .mega-glow-btn {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 15px 16px;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.2s ease;
+    }
+
+    .mega-glow-btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-start {
+      color: #08120c;
+      background: linear-gradient(90deg, var(--rasta-green), var(--rasta-gold));
+      box-shadow: 0 0 22px rgba(0, 230, 118, 0.6), 0 0 36px rgba(255, 208, 0, 0.35);
+    }
+
+    .btn-cash {
+      color: #16090c;
+      background: linear-gradient(90deg, var(--rasta-gold), var(--rasta-red));
+      box-shadow: 0 0 24px rgba(255, 208, 0, 0.7), 0 0 38px rgba(255, 46, 76, 0.45);
+    }
+
+    .btn-upgrade {
+      color: #ffffff;
+      background: linear-gradient(90deg, var(--rasta-red), #ff7b00, var(--rasta-gold));
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 0 22px rgba(255, 46, 76, 0.6), 0 0 34px rgba(255, 208, 0, 0.35);
+    }
+
+    .targets-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .target-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .target-card.selected {
+      border-color: var(--rasta-gold);
+      box-shadow: 0 0 16px rgba(255, 208, 0, 0.35);
+      background: #1d2c22;
+    }
+
+    .target-name {
+      font-weight: 800;
+      font-size: 14px;
+      margin-bottom: 3px;
+    }
+
+    .target-price {
+      font-size: 13px;
+      color: var(--rasta-gold);
+      font-weight: 800;
+    }
+
+    .chance-box {
+      background: var(--card-2);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .chance-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .chance-bar-bg {
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255, 46, 76, 0.28);
+      overflow: hidden;
+    }
+
+    .chance-bar-fill {
+      height: 100%;
+      width: 25%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--rasta-green), var(--rasta-gold));
+      box-shadow: 0 0 12px rgba(0, 230, 118, 0.6);
+      transition: width 0.2s ease;
+    }
+
+    .history {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 9px;
+      border-radius: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+    }
+
+    .badge.win {
+      color: var(--rasta-green);
+      border-color: rgba(0, 230, 118, 0.4);
+    }
+
+    .badge.lose {
+      color: var(--rasta-red);
+      border-color: rgba(255, 46, 76, 0.4);
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="rasta-bar"></div>
+
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-title">ZION DROP</div>
+        <div class="brand-sub" id="userLabel">Demo mode • Stars</div>
+      </div>
+      <div class="balance-box">
+        <div class="balance-pill">⭐ <span id="balanceVal">500</span></div>
+        <button class="glow-mini" id="topupBtn">+100 ⭐</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn crash-tab active" data-tab="crash">💨 Дым-Краш</button>
+      <button class="tab-btn upg-tab" data-tab="upgrade">🔥 Апгрейд</button>
+    </div>
+
+    <!-- ИГРА 1: ДЫМ-КРАШ -->
+    <div id="crashPanel">
+      <div class="card">
+        <div class="stage" id="crashStage">
+          <div class="mult-display" id="multText">1.00x</div>
+          <div class="status-note" id="crashStatus">Жми «Старт» и забирай до рассеивания дыма</div>
+          <div class="joint">
+            <span class="ember"></span>
+            <span>Zion Roll</span>
+          </div>
+        </div>
+
+        <div class="bet-row">
+          <input type="number" id="crashBet" class="bet-input" value="50" min="1" />
+        </div>
+        <div class="quick-bets">
+          <button class="chip-btn" data-set-bet="10" data-target="crashBet">10</button>
+          <button class="chip-btn" data-set-bet="50" data-target="crashBet">50</button>
+          <button class="chip-btn" data-set-bet="100" data-target="crashBet">100</button>
+          <button class="chip-btn" data-max="crashBet">MAX</button>
+        </div>
+
+        <button class="mega-glow-btn btn-start" id="crashActionBtn">ЗАПУСТИТЬ ДЫМ</button>
+      </div>
+
+      <div class="card">
+        <div style="font-size: 12px; color: var(--muted); margin-bottom: 8px; font-weight: 700;">История раундов</div>
+        <div class="history" id="crashHistory"></div>
+      </div>
+    </div>
+
+    <!-- ИГРА 2: АПГРЕЙД -->
+    <div id="upgradePanel" class="hidden">
+      <div class="card">
+        <div style="font-size: 13px; color: var(--muted); margin-bottom: 8px; font-weight: 700;">
+          Выбери цель апгрейда:
+        </div>
+
+        <div class="targets-grid" id="targetsGrid"></div>
+
+        <div class="bet-row">
+          <input type="number" id="upgBet" class="bet-input" value="50" min="1" />
+        </div>
+        <div class="quick-bets">
+          <button class="chip-btn" data-set-bet="10" data-target="upgBet">10</button>
+          <button class="chip-btn" data-set-bet="50" data-target="upgBet">50</button>
+          <button class="chip-btn" data-set-bet="100" data-target="upgBet">100</button>
+          <button class="chip-btn" data-max="upgBet">MAX</button>
+        </div>
+
+        <div class="chance-box">
+          <div class="chance-top">
+            <span>Шанс апгрейда: <strong id="upgChanceText" style="color: var(--rasta-gold);">25.0%</strong></span>
+            <span>Награда: <strong id="upgRewardText" style="color: var(--rasta-green);">200 ⭐</strong></span>
+          </div>
+          <div class="chance-bar-bg">
+            <div class="chance-bar-fill" id="upgChanceBar"></div>
+          </div>
+        </div>
+
+        <button class="mega-glow-btn btn-upgrade" id="upgActionBtn">КРУТИТЬ АПГРЕЙД</button>
+        <div class="status-note" id="upgStatus" style="text-align: center; margin-top: 10px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (user && user.first_name) {
+        document.getElementById("userLabel").textContent = `${user.first_name} • Zion Drop Demo`;
+      }
+    }
+
+    function haptic(type = "light") {
+      try {
+        if (tg && tg.HapticFeedback) {
+          if (type === "success" || type === "error") {
+            tg.HapticFeedback.notificationOccurred(type);
+          } else {
+            tg.HapticFeedback.impactOccurred(type);
+          }
+        }
+      } catch (e) {}
+    }
+
+    // Маржа площадки (0.08 = 8% в пользу площадки на дистанции)
+    const CRASH_EDGE = 0.08;
+    const UPG_EDGE = 0.10;
+    const MAX_CRASH_MULT = 25.0;
+
+    let balance = 500;
+    const balanceEl = document.getElementById("balanceVal");
+
+    function setBalance(val) {
+      balance = Math.max(0, Math.round(val));
+      balanceEl.textContent = balance;
+    }
+
+    document.getElementById("topupBtn").addEventListener("click", () => {
+      haptic("medium");
+      setBalance(balance + 100);
+    });
+
+    // Вкладки
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const crashPanel = document.getElementById("crashPanel");
+    const upgradePanel = document.getElementById("upgradePanel");
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        haptic("light");
+        tabBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        crashPanel.classList.toggle("hidden", tab !== "crash");
+        upgradePanel.classList.toggle("hidden", tab !== "upgrade");
+      });
+    });
+
+    // Быстрые ставки
+    document.querySelectorAll("[data-set-bet]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        haptic("light");
+        const input = document.getElementById(btn.dataset.target);
+        input.value = Number(btn.dataset.setBet);
+        if (btn.dataset.target === "upgBet") updateUpgradeUI();
+      });
+    });
+
+    document.querySelectorAll("[data-max]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        haptic("light");
+        const input = document.getElementById(btn.dataset.max);
+        input.value = Math.max(1, balance);
+        if (btn.dataset.max === "upgBet") updateUpgradeUI();
+      });
+    });
+
+    // === ИГРА 1: ДЫМ-КРАШ ===
+    const crashStage = document.getElementById("crashStage");
+    const multText = document.getElementById("multText");
+    const crashStatus = document.getElementById("crashStatus");
+    const crashBetInput = document.getElementById("crashBet");
+    const crashActionBtn = document.getElementById("crashActionBtn");
+    const crashHistoryEl = document.getElementById("crashHistory");
+
+    let crashRunning = false;
+    let currentBet = 0;
+    let currentMult = 1.0;
+    let crashPoint = 1.0;
+    let crashTimer = null;
+    let smokeTimer = null;
+    let startTime = 0;
+
+    function generateCrashPoint() {
+      const r = Math.random();
+      // Базовый множитель с тяжёлым хвостом + поправка на маржу
+      const raw = (1 / Math.max(0.02, 1 - r)) * (1 - CRASH_EDGE);
+      const clamped = Math.max(1.02, Math.min(MAX_CRASH_MULT, raw));
+      return Number(clamped.toFixed(2));
+    }
+
+    function spawnSmoke() {
+      const puff = document.createElement("div");
+      puff.className = "smoke-puff";
+      const size = 24 + Math.random() * 24;
+      const dx = (Math.random() - 0.5) * 90 + "px";
+      puff.style.width = size + "px";
+      puff.style.height = size + "px";
+      puff.style.left = (46 + (Math.random() - 0.5) * 24) + "%";
+      puff.style.setProperty("--dx", dx);
+      crashStage.appendChild(puff);
+      setTimeout(() => puff.remove(), 1950);
+    }
+
+    function addCrashHistory(text, isWin) {
+      const badge = document.createElement("span");
+      badge.className = "badge " + (isWin ? "win" : "lose");
+      badge.textContent = text;
+      crashHistoryEl.prepend(badge);
+      while (crashHistoryEl.children.length > 10) {
+        crashHistoryEl.removeChild(crashHistoryEl.lastChild);
+      }
+    }
+
+    function stopCrashTimers() {
+      clearInterval(crashTimer);
+      clearInterval(smokeTimer);
+    }
+
+    function resetCrashButtonToStart() {
+      crashRunning = false;
+      crashActionBtn.textContent = "ЗАПУСТИТЬ ДЫМ";
+      crashActionBtn.className = "mega-glow-btn btn-start";
+    }
+
+    crashActionBtn.addEventListener("click", () => {
+      if (!crashRunning) {
+        const bet = Math.floor(Number(crashBetInput.value));
+        if (!bet || bet < 1) {
+          crashStatus.textContent = "Введи ставку от 1 ⭐";
+          return;
+        }
+        if (bet > balance) {
+          crashStatus.textContent = "Не хватает звёзд — жми +100 ⭐";
+          haptic("error");
+          return;
+        }
+
+        haptic("medium");
+        setBalance(balance - bet);
+        currentBet = bet;
+        currentMult = 1.0;
+        crashPoint = generateCrashPoint();
+        crashRunning = true;
+        startTime = performance.now();
+
+        multText.className = "mult-display";
+        multText.textContent = "1.00x";
+        crashStatus.textContent = "Дым поднимается... Жми «ЗАБРАТЬ»!";
+        crashActionBtn.textContent = "ЗАБРАТЬ ВЫИГРЫШ";
+        crashActionBtn.className = "mega-glow-btn btn-cash";
+
+        smokeTimer = setInterval(spawnSmoke, 220);
+
+        crashTimer = setInterval(() => {
+          const elapsedSec = (performance.now() - startTime) / 1000;
+          currentMult = Number((1 + Math.pow(elapsedSec * 0.72, 1.45)).toFixed(2));
+
+          if (currentMult >= crashPoint) {
+            stopCrashTimers();
+            multText.textContent = crashPoint.toFixed(2) + "x";
+            multText.className = "mult-display crashed";
+            crashStatus.textContent = `Дым рассеялся на ${crashPoint.toFixed(2)}x — сгорело ${currentBet} ⭐`;
+            addCrashHistory(`${crashPoint.toFixed(2)}x`, false);
+            haptic("error");
+            resetCrashButtonToStart();
+            return;
+          }
+
+          multText.textContent = currentMult.toFixed(2) + "x";
+          const potential = Math.floor(currentBet * currentMult);
+          crashActionBtn.textContent = `ЗАБРАТЬ ${potential} ⭐ (${currentMult.toFixed(2)}x)`;
+        }, 50);
+      } else {
+        // Забираем выигрыш
+        stopCrashTimers();
+        const payout = Math.floor(currentBet * currentMult);
+        setBalance(balance + payout);
+        multText.className = "mult-display cashed";
+        crashStatus.textContent = `Забрал ${payout} ⭐ на ${currentMult.toFixed(2)}x!`;
+        addCrashHistory(`+${payout} ⭐ (${currentMult.toFixed(2)}x)`, true);
+        haptic("success");
+        resetCrashButtonToStart();
+      }
+    });
+
+    // === ИГРА 2: АПГРЕЙД ===
+    const targets = [
+      { id: "t1", name: "🌿 Herb Pouch", price: 120 },
+      { id: "t2", name: "👑 Lion Crown", price: 250 },
+      { id: "t3", name: "💎 Zion Crystal", price: 500 },
+      { id: "t4", name: "🏆 Golden Dubplate", price: 1000 }
+    ];
+
+    let selectedTarget = targets[1];
+    const targetsGrid = document.getElementById("targetsGrid");
+    const upgBetInput = document.getElementById("upgBet");
+    const upgChanceText = document.getElementById("upgChanceText");
+    const upgRewardText = document.getElementById("upgRewardText");
+    const upgChanceBar = document.getElementById("upgChanceBar");
+    const upgActionBtn = document.getElementById("upgActionBtn");
+    const upgStatus = document.getElementById("upgStatus");
+
+    function calcUpgradeChance(bet, targetPrice) {
+      if (bet <= 0) return 0;
+      const rawChance = (bet / targetPrice) * 100 * (1 - UPG_EDGE);
+      return Number(Math.max(1, Math.min(80, rawChance)).toFixed(1));
+    }
+
+    function updateUpgradeUI() {
+      const bet = Math.max(1, Math.floor(Number(upgBetInput.value) || 0));
+      const chance = calcUpgradeChance(bet, selectedTarget.price);
+      upgChanceText.textContent = chance.toFixed(1) + "%";
+      upgRewardText.textContent = selectedTarget.price + " ⭐";
+      upgChanceBar.style.width = chance + "%";
+    }
+
+    function renderTargets() {
+      targetsGrid.innerHTML = "";
+      targets.forEach((t) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "target-card" + (t.id === selectedTarget.id ? " selected" : "");
+        card.innerHTML = `<div class="target-name">${t.name}</div><div class="target-price">${t.price} ⭐</div>`;
+        card.addEventListener("click", () => {
+          haptic("light");
+          selectedTarget = t;
+          renderTargets();
+          updateUpgradeUI();
+        });
+        targetsGrid.appendChild(card);
+      });
+    }
+
+    upgBetInput.addEventListener("input", updateUpgradeUI);
+
+    upgActionBtn.addEventListener("click", () => {
+      const bet = Math.floor(Number(upgBetInput.value));
+      if (!bet || bet < 1) {
+        upgStatus.textContent = "Введи ставку от 1 ⭐";
+        return;
+      }
+      if (bet > balance) {
+        upgStatus.textContent = "Не хватает звёзд — жми +100 ⭐";
+        haptic("error");
+        return;
+      }
+
+      haptic("medium");
+      setBalance(balance - bet);
+      const chance = calcUpgradeChance(bet, selectedTarget.price);
+      upgActionBtn.disabled = true;
+      upgStatus.textContent = "Крутим колесо апгрейда...";
+
+      setTimeout(() => {
+        const roll = Math.random() * 100;
+        if (roll < chance) {
+          setBalance(balance + selectedTarget.price);
+          upgStatus.textContent = `Успех! Получил ${selectedTarget.name} (+${selectedTarget.price} ⭐)`;
+          upgStatus.style.color = "var(--rasta-green)";
+          haptic("success");
+        } else {
+          upgStatus.textContent = `Не зашло (${roll.toFixed(1)}% при шансе ${chance.toFixed(1)}%). Потеряно ${bet} ⭐`;
+          upgStatus.style.color = "var(--rasta-red)";
+          haptic("error");
+        }
+        upgActionBtn.disabled = false;
+      }, 650);
+    });
+
+    renderTargets();
+    updateUpgradeUI();
+  </script>
+</body>
+</html>
